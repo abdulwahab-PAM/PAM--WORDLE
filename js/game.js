@@ -51,7 +51,7 @@
     row: 0, cur: [], busy: false, over: false, keys: {}, hint: null,
     idle: null, autoclose: null, homeTimers: [], demoIdx: 0,
     timer: null, deadline: 0, lastTick: -1,
-    lbPeriod: 'season', confirmDone: null, wake: null
+    lbPeriod: 'cweek', confirmDone: null, wake: null
   };
 
   /* ═══════════════════════ helpers ═══════════════════════ */
@@ -129,8 +129,10 @@
     $('#hero-title').textContent = title;
     document.title = `${title} · ${t('org_name')}`;
     $('#hero-sub').textContent = t('tagline', { n: st.max_attempts });
-    $('#season-chip').textContent = st.season_name || '';
-    $('#season-chip').hidden = !st.season_name;
+    // chip on the home card: this work week's dates (Sun → Thu)
+    const wk = U.workWeek(0, st.timezone);
+    $('#season-chip').textContent = weekLabel(wk.from, wk.to);
+    $('#season-chip').hidden = false;
     $('#footer').textContent = t('footer', { y: new Date().getFullYear() });
 
     // rules
@@ -241,14 +243,29 @@
     }));
   }
 
+  const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function weekLabel(from, to) {
+    const M = S.lang === 'ar' ? AR_MONTHS : EN_MONTHS;
+    const [, m1, d1] = from.split('-').map(Number), [, m2, d2] = to.split('-').map(Number);
+    return m1 === m2 ? `${d1} – ${d2} ${M[m2 - 1]}` : `${d1} ${M[m1 - 1]} – ${d2} ${M[m2 - 1]}`;
+  }
+
+  // home card: only this week's scores (Sun → Thu) + last week's winner
   async function loadHomeChampions() {
     const card = $('#home-champions');
     card.hidden = !S.settings.show_leaderboard;
     if (card.hidden) return;
     try {
-      const rows = await API.getLeaderboard('season', 5);
+      const [rows, last] = await Promise.all([API.getLeaderboard('cweek', 5), API.getLeaderboard('lweek', 1)]);
       const list = $('#home-champ-list');
-      list.replaceChildren(...(rows.length ? rows.map(champItem) : [h('li', 'empty', t('board_empty'))]));
+      list.replaceChildren(...(rows.length ? rows.map(champItem) : [h('li', 'empty', t('week_empty'))]));
+      const w = last && last[0];
+      $('#last-winner').hidden = !w;
+      if (w) {
+        $('#lw-name').textContent = w.full_name;
+        $('#lw-pts').textContent = `${nf(w.total_score)} ${t('pts')}`;
+      }
     } catch (e) { /* keep last list */ }
   }
 
@@ -722,7 +739,7 @@
       pod.hidden = !rows.length;
       list.replaceChildren(...(rows.length
         ? rows.slice(3).map((r, i) => champItem(r, i))
-        : [h('li', 'empty', t('board_empty'))]));
+        : [h('li', 'empty', t(S.lbPeriod === 'cweek' ? 'week_empty' : 'board_empty'))]));
     } catch (e) {
       pod.hidden = true;
       list.replaceChildren(h('li', 'empty', errMsg(e)));

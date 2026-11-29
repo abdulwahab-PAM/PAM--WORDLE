@@ -411,7 +411,7 @@ begin
 end $$;
 
 -- 4.4 Leaderboard (champions) ───────────────────────────────────────────────
---   p_period: 'today' | 'week' | 'season' | 'all'
+--   p_period: 'today' | 'cweek' (this Sun–Thu) | 'lweek' (last Sun–Thu) | 'week' (7 days) | 'season' | 'all'
 --   ID numbers are returned to admins only — players never receive them.
 create or replace function public.get_leaderboard(
   p_period text default 'season', p_limit int default 10, p_player_id uuid default null)
@@ -419,6 +419,9 @@ returns table (rank bigint, full_name text, id_display text, total_score bigint,
                wins bigint, games bigint, best_time_ms int, is_me boolean)
 language sql stable security definer set search_path = public as $$
   with s as (select * from public.app_settings where id = 1),
+  -- work week in Kuwait: Sunday → Thursday (on Fri/Sat this is the week that just ended)
+  wk as (select ((now() at time zone s.timezone)::date
+                 - extract(dow from (now() at time zone s.timezone))::int) as start from s),
   agg as (
     select p.id, p.full_name, p.id_number,
            sum(g.score)::bigint                                   as total_score,
@@ -428,11 +431,14 @@ language sql stable security definer set search_path = public as $$
       from public.games g
       join public.players p on p.id = g.player_id
       cross join s
+      cross join wk
      where g.status in ('won','lost')
-       and (p_period = 'all'    or g.started_at >= s.season_start)
+       and (p_period in ('all','cweek','lweek') or g.started_at >= s.season_start)
        and (p_period <> 'today' or (g.started_at at time zone s.timezone)::date
                                    = (now() at time zone s.timezone)::date)
        and (p_period <> 'week'  or g.started_at >= now() - interval '7 days')
+       and (p_period <> 'cweek' or (g.started_at at time zone s.timezone)::date between wk.start and wk.start + 4)
+       and (p_period <> 'lweek' or (g.started_at at time zone s.timezone)::date between wk.start - 7 and wk.start - 3)
      group by p.id, p.full_name, p.id_number
     having sum(g.score) > 0
   ),
@@ -456,7 +462,7 @@ $$;
 
 create or replace function public.player_rank(p_player_id uuid)
 returns int language sql stable security definer set search_path = public as $$
-  select l.rank::int from public.get_leaderboard('season', 1, p_player_id) l where l.is_me;
+  select l.rank::int from public.get_leaderboard('cweek', 1, p_player_id) l where l.is_me;   -- rank shown after a win = this week's board
 $$;
 
 -- 4.5 Submit a guess: evaluated + scored on the server ──────────────────────

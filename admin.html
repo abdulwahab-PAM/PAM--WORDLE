@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/theme.css?v=20261129c">
+  <link rel="stylesheet" href="css/admin.css?v=20261129c">
 </head>
 <body class="admin-body">
 
@@ -78,6 +78,10 @@
       </button>
     </nav>
     <div class="side-foot">
+      <a class="btn btn-ghost btn-sm" href="certificate.html" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M7 8h10M7 11h6"/><circle cx="16" cy="17" r="3"/><path d="M14.5 19.5 14 23l2-1 2 1-.5-3.5"/></svg>
+        <span data-i18n="a_certificate"></span>
+      </a>
       <a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
         <span data-i18n="a_open_game"></span>
@@ -258,11 +262,16 @@
       <div class="toolbar">
         <div class="seg" id="c-period">
           <button type="button" data-v="today" data-i18n="tab_today"></button>
-          <button type="button" data-v="week" data-i18n="tab_week"></button>
-          <button type="button" data-v="season" class="active" data-i18n="tab_season"></button>
+          <button type="button" data-v="cweek" class="active" data-i18n="tab_cweek"></button>
+          <button type="button" data-v="lweek" data-i18n="tab_lweek"></button>
+          <button type="button" data-v="season" data-i18n="tab_season"></button>
           <button type="button" data-v="all" data-i18n="tab_all"></button>
         </div>
         <span class="spacer"></span>
+        <button class="btn btn-primary" id="c-cert" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M7 8h10M7 11h6"/><circle cx="16" cy="17" r="3"/><path d="M14.5 19.5 14 23l2-1 2 1-.5-3.5"/></svg>
+          <span data-i18n="a_cert_winner"></span>
+        </button>
         <button class="btn btn-ghost" id="c-export" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
           <span data-i18n="a_export"></span>
@@ -364,9 +373,9 @@
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/api.js"></script>
-<script src="js/admin.js"></script>
+<script src="js/config.js?v=20261129c"></script>
+<script src="js/i18n.js?v=20261129c"></script>
+<script src="js/api.js?v=20261129c"></script>
+<script src="js/admin.js?v=20261129c"></script>
 </body>
 </html>

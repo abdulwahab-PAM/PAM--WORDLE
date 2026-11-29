@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>شهادة الفائز · تحدي الكلمات</title>
+<link rel="icon" href="assets/logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css?v=20261129c">
+<style>
+  /* ═══════════════════════ editor (screen only) ═══════════════════════ */
+  html, body { height: 100%; }
+  body { font-size: 15px; overflow: hidden; }
+  .app { position: relative; z-index: 1; display: grid; grid-template-columns: 360px minmax(0, 1fr); height: 100vh; }
+  .editor {
+    display: flex; flex-direction: column; min-height: 0;
+    background: rgba(6, 12, 10, .72); border-inline-end: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  }
+  .ed-head { display: flex; align-items: center; gap: .75rem; padding: 1.1rem 1.2rem; border-bottom: 1px solid var(--line); }
+  .ed-head h1 { font-size: 1.05rem; line-height: 1.6; }
+  .ed-head small { display: block; color: #ffcf66; font-size: .76rem; }
+  .ed-head a { margin-inline-start: auto; font-size: .8rem; color: var(--text-2); padding: .4rem .7rem; border-radius: 10px; border: 1px solid var(--line-2); white-space: nowrap; }
+  .ed-head a:hover { background: var(--glass); }
+  .ed-body { flex: 1; overflow: auto; padding: 1rem 1.2rem 1.4rem; display: flex; flex-direction: column; gap: 1rem; scrollbar-width: thin; }
+  .ed-group { display: flex; flex-direction: column; gap: .7rem; padding: 1rem; border-radius: 16px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); }
+  .ed-group h2 { font-size: .9rem; color: #ffcf66; line-height: 1.6; display: flex; align-items: center; gap: .45rem; }
+  .ed-group h2::before { content: ''; width: 7px; height: 7px; background: #ffcf66; transform: rotate(45deg); border-radius: 1px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .row3 { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: .6rem; }
+  .field > span { font-size: .8rem; }
+  .field input, .field select { height: 40px; padding: 0 .75rem; font-size: .9rem; }
+  .field input[type="date"] { color-scheme: dark; }
+  .field input[type="range"] { height: 28px; padding: 0; accent-color: #f0a92c; background: none; border: 0; box-shadow: none; }
+  select option { background: #101a17; }
+  .seg { display: flex; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); }
+  .seg button { flex: 1; padding: .45rem; border-radius: 9px; font-size: .85rem; color: var(--text-2); }
+  .seg button.active { background: var(--glass-2); color: var(--text); }
+  .seg-label { font-size: .8rem; color: var(--text-2); margin-bottom: -.3rem; }
+  .sig-upload { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .sig-upload img { height: 34px; max-width: 120px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px 6px; }
+  .btn-sm { padding: .5rem .85rem; font-size: .8rem; border-radius: 10px; }
+  .file-btn { cursor: pointer; }
+  .hint { font-size: .75rem; color: var(--muted); line-height: 1.7; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .85rem; color: var(--text-2); }
+  .switch { position: relative; display: inline-block; width: 44px; height: 26px; flex: none; }
+  .switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 1; margin: 0; }
+  .switch > span { position: absolute; inset: 0; border-radius: 999px; background: rgba(255, 255, 255, .14); transition: background .25s; }
+  .switch > span::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .25s var(--spring); }
+  .switch input:checked + span { background: #f0a92c; }
+  [dir="rtl"] .switch input:checked + span::after { transform: translateX(-18px); }
+  .ed-foot { padding: 1rem 1.2rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: .6rem; }
+  .ed-foot .btn-primary { height: 48px; font-size: 1rem; }
+
+  .stage { position: relative; display: grid; place-items: center; padding: 28px; overflow: hidden; min-width: 0; }
+  .sheet-wrap { position: relative; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .06); }
+
+  /* ═══════════════════════ certificate — classic, white, A4 landscape ═══════════════════════ */
+  .cert {
+    --char: #1f2624; --soft: #545b58;
+    --kw-green: #007a3d; --kw-red: #ce1126; --kw-black: #141414;
+    position: relative; width: 297mm; height: 210mm; overflow: hidden;
+    transform-origin: top right;
+    background: #ffffff; color: var(--char);
+    font-family: 'Amiri', 'Traditional Arabic', serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .cert * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cert .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cert .watermark { position: absolute; left: 50%; top: 57%; width: 112mm; height: 112mm; transform: translate(-50%, -50%); opacity: .07; object-fit: contain; pointer-events: none; }
+
+  .cert .content { position: absolute; inset: 14mm 32mm 15mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .cert .logo { width: 16mm; height: 16mm; object-fit: contain; margin-bottom: .3mm; }
+  .cert .org { font-weight: 700; font-size: 5.6mm; line-height: 1.45; color: var(--char); }
+  .cert .dept { font-weight: 700; font-size: 4.3mm; line-height: 1.35; color: var(--kw-green); }
+  .cert .orn { width: 64mm; height: 4.5mm; margin: 1mm 0 0; }
+  /* Ruqaa letters hang well below the line — give the title a tall line box so nothing overlaps it */
+  .cert .title { font-family: 'Aref Ruqaa', 'Amiri', serif; font-weight: 700; font-size: 17mm; line-height: 1.55; color: var(--char); margin-top: -1.5mm; }
+  .cert .sub { font-weight: 700; font-size: 4mm; letter-spacing: 1.6mm; color: var(--kw-red); line-height: 1.4; margin-top: 1mm; margin-bottom: 3mm; }
+
+  .cert .body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+  .cert .lead { font-size: 6mm; line-height: 1.5; color: var(--soft); }
+  .cert .name {
+    font-weight: 700; font-size: 13mm; line-height: 1.5; color: var(--char); white-space: nowrap;
+    min-width: 140mm; max-width: 200mm; padding: 0 8mm .3mm; border-bottom: .8mm dotted var(--kw-green);
+  }
+  .cert .for { font-size: 6mm; line-height: 1.45; color: var(--soft); margin-top: 2mm; }
+  /* game logo */
+  .cert .game-logo { display: flex; align-items: center; gap: 3mm; margin: 1.5mm 0 2mm; direction: rtl; }
+  .cert .gl-tiles { display: flex; gap: 1.3mm; }
+  .cert .gl-tiles i {
+    font-style: normal; width: 11.5mm; height: 11.5mm; border-radius: 2.4mm; display: grid; place-items: center;
+    font-family: 'Readex Pro', sans-serif; font-weight: 700; font-size: 6.8mm; line-height: 1.5; padding-bottom: 1.5mm;
+    color: #fff; box-shadow: inset 0 -.7mm 0 rgba(0, 0, 0, .2), 0 .6mm 1.4mm -.4mm rgba(0, 0, 0, .35);
+  }
+  .cert .gl-tiles .g { background: #007a3d; }
+  .cert .gl-tiles .w { background: #fff; color: #141414; box-shadow: inset 0 0 0 .45mm #141414, 0 .6mm 1.4mm -.4mm rgba(0, 0, 0, .25); }
+  .cert .gl-tiles .r { background: #ce1126; }
+  .cert .gl-tiles .k { background: #141414; }
+  .cert .gl-word { font-family: 'Readex Pro', sans-serif; font-weight: 700; font-size: 9.5mm; line-height: 1.45; color: #141414; }
+  .cert .week { font-weight: 700; font-size: 7mm; line-height: 1.5; color: var(--kw-green); }
+  .cert .dates { font-size: 5.2mm; line-height: 1.6; color: var(--soft); }
+
+  .cert footer { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 4mm; }
+  .cert .f-badge { justify-self: start; padding-inline-start: 8mm; padding-bottom: 5mm; position: relative; z-index: 2; }   /* RTL: start = right */
+
+  /* semi-transparent falling letters + confetti in two corners */
+  .cert .fall { position: absolute; width: 64mm; height: 52mm; z-index: 0; pointer-events: none; }
+  .cert .fall.tl { top: 12mm; left: 12mm; }
+  .cert .fall.br { bottom: 12mm; right: 12mm; }
+  .cert .fl {
+    position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s);
+    transform: rotate(var(--r)); border-radius: calc(var(--s) * .22);
+    display: grid; place-items: center; color: #fff; opacity: var(--o, .24);
+    font-family: 'Readex Pro', sans-serif; font-weight: 700; font-size: calc(var(--s) * .56); line-height: 1.5;
+    padding-bottom: calc(var(--s) * .13);
+    box-shadow: inset 0 calc(var(--s) * -.07) 0 rgba(0, 0, 0, .18), 0 .5mm 1.2mm -.4mm rgba(0, 0, 0, .35);
+  }
+  .cert .fl::before {                       /* motion trail above each falling tile */
+    content: ''; position: absolute; bottom: 100%; left: 50%; width: .45mm; height: calc(var(--s) * 1.5);
+    transform: translateX(-50%); background: linear-gradient(to bottom, transparent, var(--c) 100%); opacity: .35;
+  }
+  .cert .fl.g { --c: #007a3d; background: #007a3d; }
+  .cert .fl.r { --c: #ce1126; background: #ce1126; }
+  .cert .fl.k { --c: #141414; background: #141414; }
+  .cert .fl.w { --c: #141414; background: #fff; color: #141414; box-shadow: inset 0 0 0 .4mm #141414, 0 .5mm 1.2mm -.4mm rgba(0, 0, 0, .25); }
+  .cert .cf { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); transform: rotate(var(--r)); opacity: .45; }
+  .cert .cf svg { width: 100%; height: 100%; display: block; }
+
+  /* fun: sparkles beside the title, playful tilt on the game-logo tiles */
+  .cert .title { position: relative; }
+  .cert .title::before, .cert .title::after {
+    content: ''; position: absolute; top: 34%; width: 6.5mm; height: 6.5mm; background-size: contain; background-repeat: no-repeat;
+  }
+  .cert .title::before { left: -11mm; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z' fill='%23007a3d'/%3E%3C/svg%3E"); }
+  .cert .title::after { right: -11mm; top: 18%; width: 5mm; height: 5mm; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z' fill='%23ce1126'/%3E%3C/svg%3E"); }
+  .cert .gl-tiles i:nth-child(odd) { transform: rotate(-5deg); }
+  .cert .gl-tiles i:nth-child(even) { transform: rotate(4deg) translateY(-.6mm); }
+  .cert .f-center { justify-self: center; padding-bottom: 1mm; font-size: 3.8mm; line-height: 1.7; color: var(--soft); }
+  .cert .f-center b { color: var(--char); }
+  .cert .f-center .no { font-family: 'Readex Pro', sans-serif; font-size: 2.7mm; color: #9a9f9c; letter-spacing: .1mm; white-space: nowrap; }
+  .cert .sig { --sig: 1.5; justify-self: end; display: flex; flex-direction: column; align-items: center; width: max(64mm, calc(56mm * var(--sig))); max-width: 110mm; }
+  .cert .sig-title { font-weight: 700; font-size: 4.8mm; line-height: 1.5; color: var(--char); }
+  .cert .sig-mark { height: calc(13mm * var(--sig)); width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+  .cert .sig-mark img { max-height: 100%; max-width: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .cert .sig-line { width: 60mm; height: .3mm; background: linear-gradient(90deg, transparent, #8f9693 15%, #8f9693 85%, transparent); margin: 1mm 0 .8mm; }
+  .cert .sig-name { font-size: 4.4mm; line-height: 1.5; color: var(--soft); min-height: 6.6mm; }
+
+  /* ═══════════ shiny foil badge (gold / silver) ═══════════ */
+  .badge {
+    --m1: #8c6420; --m2: #c99a3a; --m3: #f1d98f; --m4: #fffbe6; --txt: #5a3d0a; --hi: rgba(255, 250, 225, .85);
+    position: relative; width: 34mm; height: 34mm;
+    filter: drop-shadow(0 .9mm 1.1mm rgba(60, 40, 5, .35));
+  }
+  .badge[data-metal="silver"] { --m1: #6f777e; --m2: #aab3b9; --m3: #e1e7ea; --m4: #ffffff; --txt: #333a40; --hi: rgba(255, 255, 255, .9); }
+  .badge .ribbon {
+    position: absolute; top: 22mm; width: 9mm; height: 17mm;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    background: linear-gradient(90deg, var(--m1), var(--m3) 45%, var(--m2));
+  }
+  .badge .ribbon.a { left: 7mm; transform: rotate(16deg); }
+  .badge .ribbon.b { right: 7mm; transform: rotate(-16deg); }
+  .badge .foil {
+    position: absolute; inset: 0;
+    background:
+      repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .18) 0deg 1.5deg, rgba(0, 0, 0, .05) 1.5deg 3deg),
+      conic-gradient(from 20deg, var(--m2), var(--m4) 7%, var(--m2) 14%, var(--m1) 24%, var(--m3) 34%, var(--m2) 44%, var(--m4) 53%, var(--m1) 64%, var(--m3) 76%, var(--m2) 86%, var(--m4) 94%, var(--m2));
+  }
+  .badge .disc {
+    position: absolute; inset: 3.2mm; border-radius: 50%; overflow: hidden;
+    background:
+      repeating-conic-gradient(from 10deg, rgba(255, 255, 255, .12) 0deg 1deg, rgba(0, 0, 0, .04) 1deg 2deg),
+      radial-gradient(circle at 34% 28%, var(--m4) 0%, var(--m3) 26%, var(--m2) 62%, var(--m1) 100%);
+    box-shadow:
+      inset 0 0 0 .45mm var(--hi), inset 0 0 0 .9mm var(--m1), inset 0 0 0 1.4mm var(--m3), inset 0 0 0 1.8mm var(--m1),
+      inset .6mm .8mm 1.6mm rgba(255, 255, 255, .55), inset -.6mm -.9mm 1.8mm rgba(0, 0, 0, .25);
+  }
+  .badge .sheen {
+    position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background: linear-gradient(118deg, transparent 30%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, .78) 47%, rgba(255, 255, 255, 0) 56%, transparent 64%);
+    mix-blend-mode: screen;
+  }
+  .badge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .badge .t-dark { fill: var(--txt); }
+  .badge .t-lite { fill: var(--hi); }
+
+  /* ═══════════════════════ gate (not signed in) ═══════════════════════ */
+  .gate { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(3, 7, 6, .88); }
+  .gate .glass { padding: 2rem; text-align: center; display: flex; flex-direction: column; gap: 1rem; max-width: 420px; }
+
+  /* ═══════════════════════ print ═══════════════════════ */
+  @page { size: A4 landscape; margin: 0; }
+  @media print {
+    html, body { width: 297mm; height: 210mm; margin: 0; padding: 0; background: #fff !important; overflow: hidden; }
+    .bg, .editor, .gate, .toast-wrap { display: none !important; }
+    .app { display: block; height: auto; }
+    .stage { display: block; padding: 0; }
+    .sheet-wrap { width: 297mm !important; height: 209.4mm !important; box-shadow: none; overflow: hidden; }
+    /* a hair under 210mm so the printer never spills onto a blank 2nd page */
+    .cert { height: 209.4mm; transform: none !important; break-inside: avoid; page-break-after: avoid; }
+  }
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .app { grid-template-columns: 1fr; height: auto; }
+    .editor { order: 2; }
+    .stage { min-height: 70vh; padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="pattern"></div></div>
+
+<!-- shared SVG defs (rendered 0×0 — gradients inside display:none SVGs do not paint) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b37310"/><stop offset=".3" stop-color="#ffcf66"/><stop offset=".55" stop-color="#e09a1f"/><stop offset=".8" stop-color="#ffd98a"/><stop offset="1" stop-color="#b37310"/>
+    </linearGradient>
+    <!-- corner rosette: fine eight-point star -->
+    <symbol id="rose" viewBox="-10 -10 20 20">
+      <rect x="-9.2" y="-9.2" width="18.4" height="18.4" fill="#ffffff" stroke="#141414" stroke-width=".6"/>
+      <g fill="#ffffff" stroke="#007a3d" stroke-width=".55">
+        <rect x="-5.4" y="-5.4" width="10.8" height="10.8"/>
+        <rect x="-5.4" y="-5.4" width="10.8" height="10.8" transform="rotate(45)"/>
+      </g>
+      <circle r="2" fill="none" stroke="#141414" stroke-width=".35"/>
+      <circle r=".9" fill="#ce1126"/>
+    </symbol>
+    <!-- small side medallion -->
+    <symbol id="medal" viewBox="-10 -6 20 12">
+      <path d="M-9 0 L0 -5.4 L9 0 L0 5.4 Z" fill="#ffffff" stroke="#141414" stroke-width=".6"/>
+      <path d="M-5 0 L0 -2.9 L5 0 L0 2.9 Z" fill="none" stroke="#007a3d" stroke-width=".35"/>
+      <circle r=".9" fill="#ce1126"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- ═══════════ EDITOR ═══════════ -->
+  <aside class="editor">
+    <div class="ed-head">
+      <div><h1>شهادة فائز الأسبوع</h1><small>تحدي الكلمات · قسم سرية المعلومات</small></div>
+      <a href="admin.html">لوحة التحكم ←</a>
+    </div>
+
+    <div class="ed-body">
+      <section class="ed-group">
+        <h2>بيانات الفائز</h2>
+        <div class="seg" id="f-gender">
+          <button type="button" data-v="m" class="active">فائز</button>
+          <button type="button" data-v="f">فائزة</button>
+        </div>
+        <label class="field"><span>اسم الفائز الكامل</span><input id="f-name" type="text" maxlength="70" placeholder="اكتب اسم الفائز"></label>
+        <label class="field"><span>مجموع النقاط (اختياري)</span><input id="f-points" type="number" min="0" dir="ltr" placeholder="مثال: 3450"></label>
+      </section>
+
+      <section class="ed-group">
+        <h2>فترة الأسبوع</h2>
+        <div class="row2">
+          <label class="field"><span>من تاريخ</span><input id="f-from" type="date" dir="ltr"></label>
+          <label class="field"><span>إلى تاريخ</span><input id="f-to" type="date" dir="ltr"></label>
+        </div>
+        <p class="hint">اترك التاريخين فارغين لإخفاء سطر الفترة من الشهادة.</p>
+      </section>
+
+      <section class="ed-group">
+        <h2>التوقيع والشارة</h2>
+        <label class="switch-row">إظهار التوقيع<span class="switch"><input type="checkbox" id="f-sig" checked><span></span></span></label>
+        <label class="field"><span>المسمى الوظيفي</span><input id="s1-title" type="text" maxlength="60"></label>
+        <label class="field"><span>اسم الموقّع (اختياري)</span><input id="s1-name" type="text" maxlength="60"></label>
+        <div class="sig-upload">
+          <label class="btn btn-ghost btn-sm file-btn">رفع صورة التوقيع<input type="file" id="s1-file" accept="image/*" hidden></label>
+          <img id="s1-prev" alt="" hidden><button class="btn btn-danger btn-sm" id="s1-rm" type="button" hidden>إزالة</button>
+        </div>
+        <label class="field"><span>حجم التوقيع: <b id="sig-size-val">150%</b></span>
+          <input id="f-sig-size" type="range" min="60" max="220" step="5" value="150">
+        </label>
+        <label class="switch-row">إظهار الشارة<span class="switch"><input type="checkbox" id="f-badge" checked><span></span></span></label>
+        <div class="seg-label">لون الشارة</div>
+        <div class="seg" id="f-metal">
+          <button type="button" data-v="gold" class="active">ذهبي</button>
+          <button type="button" data-v="silver">فضي</button>
+        </div>
+        <p class="hint">بدون صورة يبقى مكان التوقيع فارغاً للتوقيع باليد بعد الطباعة. الإعدادات والتوقيع تُحفظ في هذا المتصفح.</p>
+      </section>
+
+      <section class="ed-group">
+        <h2>معلومات الشهادة</h2>
+        <div class="row2">
+          <label class="field"><span>تاريخ الإصدار</span><input id="f-issue" type="date" dir="ltr"></label>
+          <label class="field"><span>رقم الشهادة</span><input id="f-no" type="text" dir="ltr" maxlength="30"></label>
+        </div>
+      </section>
+    </div>
+
+    <div class="ed-foot">
+      <button class="btn btn-primary" id="btn-print" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        طباعة / حفظ PDF
+      </button>
+      <p class="hint">في نافذة الطباعة: الورق <b>A4</b>، الاتجاه <b>أفقي</b>، الهوامش <b>بلا</b>، وفعّل <b>رسومات الخلفية</b>.</p>
+    </div>
+  </aside>
+
+  <!-- ═══════════ CERTIFICATE ═══════════ -->
+  <main class="stage" id="stage">
+    <div class="sheet-wrap" id="wrap">
+      <div class="cert" id="cert">
+        <!-- faint PAM logo watermark in the centre -->
+        <img class="watermark" src="assets/logo.png" alt="">
+
+        <!-- light frame in Kuwait flag colours: thin black rule · green rule · red hairline (no ornaments) -->
+        <svg class="frame" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="7" y="7" width="283" height="196" fill="none" stroke="#141414" stroke-width=".6"/>
+          <rect x="9" y="9" width="279" height="192" fill="none" stroke="#007a3d" stroke-width=".35"/>
+          <rect x="10.3" y="10.3" width="276.4" height="189.4" fill="none" stroke="#ce1126" stroke-width=".2"/>
+        </svg>
+
+        <!-- semi-transparent falling letters + confetti: top-left and bottom-right -->
+        <div class="fall tl" id="c-fall-tl" aria-hidden="true"></div>
+        <div class="fall br" id="c-fall-br" aria-hidden="true"></div>
+
+        <div class="content">
+          <img class="logo" src="assets/logo.png" alt="الهيئة العامة للقوى العاملة">
+          <div class="org">الهيئة العامة للقوى العاملة</div>
+          <div class="dept">مركز نظم المعلومات · قسم سرية المعلومات</div>
+          <svg class="orn" viewBox="0 0 200 14" aria-hidden="true">
+            <path d="M122 7 H194" stroke="#007a3d" stroke-width="1.3"/>
+            <path d="M6 7 H78" stroke="#ce1126" stroke-width="1.3"/>
+            <path d="M100 1 L106 7 L100 13 L94 7 Z" fill="#141414"/>
+            <circle cx="100" cy="7" r="1.6" fill="#ffffff"/>
+            <path d="M108 7 L112 3 L116 7 L112 11 Z" fill="#007a3d"/>
+            <path d="M84 7 L88 3 L92 7 L88 11 Z" fill="#ce1126"/>
+          </svg>
+          <div class="title">شهادة تقدير</div>
+          <div class="sub">CERTIFICATE OF APPRECIATION</div>
+
+          <div class="body">
+            <div class="lead">نتشرف بمنح هذه الشهادة إلى</div>
+            <div class="name" id="c-name">اسم الفائز</div>
+            <div class="for" id="c-for">تقديراً لفوزه في مسابقة</div>
+            <!-- game logo: «تحدي» in letter tiles (Kuwait flag colours) + «الكلمات» -->
+            <div class="game-logo" role="img" aria-label="تحدي الكلمات">
+              <span class="gl-tiles"><i class="g">ت</i><i class="w">ح</i><i class="r">د</i><i class="k">ي</i></span>
+              <span class="gl-word">الكلمات</span>
+            </div>
+            <div class="week" id="c-week"></div>
+            <div class="dates" id="c-dates"></div>
+          </div>
+
+          <footer>
+            <!-- right: shiny foil badge -->
+            <div class="f-badge" id="c-badge-wrap">
+              <div class="badge" id="c-badge" data-metal="gold">
+                <span class="ribbon a"></span><span class="ribbon b"></span>
+                <div class="foil" id="c-foil"></div>
+                <div class="disc"></div>
+                <svg viewBox="0 0 200 200" aria-hidden="true">
+                  <defs><path id="ring" d="M100 100 m-62 0 a62 62 0 1 1 124 0 a62 62 0 1 1 -124 0"/></defs>
+                  <g font-family="Amiri, serif" font-weight="700" text-anchor="middle">
+                    <text class="t-lite" font-size="12.5" transform="translate(0 1)"><textPath href="#ring" startOffset="50%">الهيئة العامة للقوى العاملة • مركز نظم المعلومات •</textPath></text>
+                    <text class="t-dark" font-size="12.5"><textPath href="#ring" startOffset="50%">الهيئة العامة للقوى العاملة • مركز نظم المعلومات •</textPath></text>
+                    <g transform="translate(0 1)" class="t-lite">
+                      <path d="M100 58 l3.5 7 7.7 1.1-5.6 5.4 1.3 7.7-6.9-3.6-6.9 3.6 1.3-7.7-5.6-5.4 7.7-1.1z"/>
+                      <text x="100" y="106" font-size="27" class="b-win">فائز</text>
+                      <text x="100" y="128" font-size="14">الأسبوع</text>
+                      <text x="100" y="147" font-size="11" class="b-year">2026</text>
+                    </g>
+                    <g class="t-dark">
+                      <path d="M100 58 l3.5 7 7.7 1.1-5.6 5.4 1.3 7.7-6.9-3.6-6.9 3.6 1.3-7.7-5.6-5.4 7.7-1.1z"/>
+                      <text x="100" y="106" font-size="27" class="b-win">فائز</text>
+                      <text x="100" y="128" font-size="14">الأسبوع</text>
+                      <text x="100" y="147" font-size="11" class="b-year">2026</text>
+                    </g>
+                  </g>
+                </svg>
+                <div class="sheen"></div>
+              </div>
+            </div>
+
+            <!-- centre: issue date + number -->
+            <div class="f-center">
+              <div>حُرّرت بتاريخ <b id="c-issue"></b></div>
+              <div class="no" id="c-no"></div>
+            </div>
+
+            <!-- left: signature -->
+            <div class="sig">
+              <div class="sig-title" id="c-s1-title"></div>
+              <div class="sig-mark"><img id="c-s1-img" alt="" hidden></div>
+              <div class="sig-line"></div>
+              <div class="sig-name" id="c-s1-name"></div>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="gate" id="gate" hidden>
+  <div class="glass">
+    <h2 style="line-height:1.7">هذه الصفحة للمسؤولين فقط</h2>
+    <p style="color:var(--text-2)">سجّل الدخول من لوحة التحكم أولاً، ثم افتح صفحة الشهادة.</p>
+    <a class="btn btn-primary" href="admin.html">الذهاب إلى لوحة التحكم</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=20261129c"></script>
+<script src="js/api.js?v=20261129c"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const KEY = 'pamwc_cert_v3';
+  const ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس'];
+  const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const longDate = s => { if (!s) return ''; const d = fromIso(s); return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+  const range = (a, b) => {
+    const x = fromIso(a), y = fromIso(b);
+    if (x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth()) return `${x.getDate()} – ${y.getDate()} ${MONTHS[y.getMonth()]} ${y.getFullYear()}`;
+    return `${longDate(a)} – ${longDate(b)}`;
+  };
+
+  /* falling letters + confetti: fixed positions so every print looks the same */
+  (() => {
+    const TL = [
+      [3, 2, 8, -14, 'ت', 'g'], [17, 9, 6, 16, 'ح', 'r'], [31, 3, 7, -22, 'د', 'k'], [47, 11, 5.5, 12, 'ي', 'w'],
+      [9, 21, 6.5, 24, 'ك', 'r'], [25, 25, 7.5, -8, 'ل', 'g'], [41, 28, 5.5, 30, 'م', 'k'], [1, 36, 5.5, -26, 'ة', 'w'],
+      [17, 40, 6, 10, 'ف', 'g'], [53, 39, 5, -18, 'ز', 'r']
+    ];
+    const BR = [
+      [52, 44, 8, 14, 'ب', 'g'], [38, 46, 6, -16, 'ط', 'r'], [24, 44, 7, 22, 'ل', 'k'], [10, 47, 5.5, -12, 'ن', 'w'],
+      [46, 30, 6.5, -24, 'ج', 'r'], [30, 27, 7.5, 8, 'م', 'g'], [14, 31, 5.5, -30, 'ع', 'k'], [56, 16, 5.5, 26, 'س', 'w'],
+      [40, 13, 6, -10, 'ر', 'g'], [4, 18, 5, 18, 'و', 'r']
+    ];
+    const C = { g: '#007a3d', r: '#ce1126', k: '#141414' };
+    const SHAPES = {
+      dot: c => `<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="${c}"/></svg>`,
+      tri: c => `<svg viewBox="0 0 10 10"><path d="M5 1 L9 9 L1 9 Z" fill="${c}"/></svg>`,
+      wave: c => `<svg viewBox="0 0 20 10"><path d="M1 6 Q5 1 9 6 T19 6" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+      ring: c => `<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.4" stroke="${c}" stroke-width="1.6" fill="none"/></svg>`
+    };
+    const CF_TL = [[12, 16, 2.6, 0, 'dot', 'r'], [36, 16, 4, 20, 'wave', 'g'], [58, 2, 2.4, 0, 'ring', 'k'], [32, 40, 2.8, 30, 'tri', 'g'], [48, 46, 2.2, 0, 'dot', 'k'], [0, 26, 3.6, -15, 'wave', 'r']];
+    const CF_BR = [[4, 40, 2.6, 0, 'dot', 'g'], [20, 18, 4, -20, 'wave', 'r'], [2, 6, 2.4, 0, 'ring', 'g'], [50, 4, 2.8, -30, 'tri', 'r'], [32, 6, 2.2, 0, 'dot', 'k'], [58, 38, 3.6, 15, 'wave', 'g']];
+    const tiles = list => list.map(([x, y, sz, r, ch, c, o]) =>
+      `<span class="fl ${c}" style="--x:${x}mm;--y:${y}mm;--s:${sz}mm;--r:${r}deg${o ? `;--o:${o}` : ''}">${ch}</span>`).join('');
+    const confetti = list => list.map(([x, y, sz, r, shape, c]) =>
+      `<span class="cf" style="--x:${x}mm;--y:${y}mm;--s:${sz}mm;--r:${r}deg">${SHAPES[shape](C[c])}</span>`).join('');
+    $('#c-fall-tl').innerHTML = confetti(CF_TL) + tiles(TL);
+    $('#c-fall-br').innerHTML = confetti(CF_BR) + tiles(BR);
+  })();
+
+  /* serrated badge edge: 56 teeth */
+  (() => {
+    const n = 112, pts = [];
+    for (let i = 0; i < n; i++) {
+      const r = i % 2 ? 46.2 : 50, a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      pts.push(`${(50 + r * Math.cos(a)).toFixed(2)}% ${(50 + r * Math.sin(a)).toFixed(2)}%`);
+    }
+    $('#c-foil').style.clipPath = `polygon(${pts.join(',')})`;
+  })();
+
+
+  /* defaults: this week, Sunday → Thursday (Kuwait work week) */
+  const today = new Date();
+  const sun = new Date(today); sun.setDate(today.getDate() - today.getDay());
+  const thu = new Date(sun); thu.setDate(sun.getDate() + 4);
+  const saved = (() => {
+    try {
+      for (const k of [KEY, 'pamwc_cert_v2', 'pamwc_cert_v1']) {
+        const v = JSON.parse(localStorage.getItem(k));
+        if (v) return v;
+      }
+    } catch (e) { /* ignore */ }
+    return {};
+  })();
+  const params = new URLSearchParams(location.search);
+
+  const st = {
+    gender: 'm',
+    name: params.get('name') || '',
+    points: params.get('points') || '',
+    from: params.get('from') || iso(sun), to: params.get('to') || iso(thu),
+    showSig: saved.showSig !== false,
+    issue: iso(today),
+    no: '', noEdited: false,
+    s1title: saved.s1title || 'رئيس قسم سرية المعلومات',
+    s1name: saved.s1name || '',
+    s1img: saved.s1img || '',
+    sigSize: Number(saved.sigSize) || 150,
+    badge: saved.badge !== false,
+    metal: saved.metal === 'silver' ? 'silver' : 'gold'
+  };
+
+  const persist = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ s1title: st.s1title, s1name: st.s1name, s1img: st.s1img, sigSize: st.sigSize, showSig: st.showSig, badge: st.badge, metal: st.metal }));
+    } catch (e) { /* storage full: keep working without saving */ }
+  };
+
+  /* form ↔ state */
+  const bind = (id, key) => {
+    const el = $(id);
+    el.value = st[key];
+    const on = () => { st[key] = el.value; if (key === 'no') st.noEdited = true; render(); };
+    el.addEventListener('input', on);
+    el.addEventListener('change', on);
+  };
+  bind('#f-name', 'name'); bind('#f-points', 'points');
+  bind('#f-from', 'from'); bind('#f-to', 'to'); bind('#f-issue', 'issue'); bind('#f-no', 'no');
+  $('#f-sig').checked = st.showSig;
+  $('#f-sig').addEventListener('change', e => { st.showSig = e.target.checked; render(); });
+  bind('#s1-title', 's1title'); bind('#s1-name', 's1name');
+
+  const seg = (id, key) => {
+    const box = $(id);
+    box.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('active', b.dataset.v === st[key]));
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-v]'); if (!b) return;
+      st[key] = b.dataset.v;
+      box.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('active', x === b));
+      render();
+    });
+  };
+  seg('#f-gender', 'gender');
+  seg('#f-metal', 'metal');
+  $('#f-sig-size').value = st.sigSize;
+  $('#f-sig-size').addEventListener('input', e => { st.sigSize = Number(e.target.value); render(); });
+  $('#f-badge').checked = st.badge;
+  $('#f-badge').addEventListener('change', e => { st.badge = e.target.checked; render(); });
+
+  /* signature image: shrink to keep storage small */
+  function loadSig(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 900 / img.naturalWidth, 340 / img.naturalHeight);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        res(c.toDataURL('image/png'));
+      };
+      img.onerror = rej;
+      img.src = url;
+    });
+  }
+  const syncSig = () => { $('#s1-prev').hidden = $('#s1-rm').hidden = !st.s1img; if (st.s1img) $('#s1-prev').src = st.s1img; };
+  $('#s1-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f || !/^image\//.test(f.type)) return;
+    try { st.s1img = await loadSig(f); syncSig(); render(); } catch (err) { /* unreadable image */ }
+  });
+  $('#s1-rm').addEventListener('click', () => { st.s1img = ''; syncSig(); render(); });
+  syncSig();
+
+  /* render */
+  function render() {
+    const f = st.gender === 'f';
+    $('#c-name').textContent = st.name.trim() || 'اسم الفائز';
+    $('#c-name').style.opacity = st.name.trim() ? 1 : .3;
+    $('#c-for').textContent = f ? 'تقديراً لفوزها في مسابقة' : 'تقديراً لفوزه في مسابقة';
+
+    $('#c-week').textContent = f ? 'فائزة الأسبوع' : 'فائز الأسبوع';
+    const year = (st.from || st.issue || iso(today)).slice(0, 4);
+    document.querySelectorAll('.b-win').forEach(t => { t.textContent = f ? 'فائزة' : 'فائز'; });
+
+    const pts = String(st.points || '').trim();
+    const parts = [];
+    if (st.from && st.to) parts.push(`خلال الفترة ${range(st.from, st.to)}`);
+    if (pts) parts.push(`بمجموع ${Number(pts).toLocaleString('en-US')} نقطة`);
+    $('#c-dates').textContent = parts.join('  ·  ');
+    $('#c-dates').hidden = !parts.length;
+
+    if (!st.noEdited) { st.no = `PAM-WC-${(st.from || st.issue || iso(today)).replace(/-/g, '')}`; $('#f-no').value = st.no; }
+    $('#c-no').textContent = st.no;
+    $('#c-issue').textContent = longDate(st.issue);
+
+    $('#c-s1-title').textContent = st.s1title;
+    $('#c-s1-name').textContent = st.s1name;
+    $('.cert .sig').style.setProperty('--sig', st.sigSize / 100);
+    $('#sig-size-val').textContent = st.sigSize + '%';
+    $('#c-s1-img').hidden = !st.s1img;
+    if (st.s1img) $('#c-s1-img').src = st.s1img;
+
+    $('#c-badge').dataset.metal = st.metal;
+    $('#c-badge-wrap').style.visibility = st.badge ? 'visible' : 'hidden';
+    document.querySelectorAll('.b-year').forEach(t => { t.textContent = year; });
+    // hide the whole signature block (title, signature, line, name) — the layout stays balanced
+    $('.cert .sig').style.visibility = st.showSig ? 'visible' : 'hidden';
+    document.querySelectorAll('#s1-title, #s1-name, #f-sig-size, #s1-file').forEach(el => {
+      el.closest('label').style.opacity = st.showSig ? '' : '.4';
+    });
+
+    persist();
+    fitName();
+  }
+
+  /* long names shrink to stay on one line */
+  function fitName() {
+    const el = $('#c-name');
+    let size = 13;
+    el.style.fontSize = size + 'mm';
+    while (el.scrollWidth > el.clientWidth + 1 && size > 7) { size -= .5; el.style.fontSize = size + 'mm'; }
+  }
+
+  /* fit the A4 sheet into the preview */
+  function fitPreview() {
+    const stage = $('#stage'), cert = $('#cert'), wrap = $('#wrap');
+    cert.style.transform = 'none';
+    const w = cert.offsetWidth, h = cert.offsetHeight;
+    const cs = getComputedStyle(stage);
+    const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const k = Math.min(aw / w, (ah > 200 ? ah : Infinity) / h, 1.2);
+    cert.style.transform = `scale(${k})`;
+    wrap.style.width = w * k + 'px';
+    wrap.style.height = h * k + 'px';
+  }
+  window.addEventListener('resize', fitPreview);
+  window.addEventListener('beforeprint', () => { $('#cert').style.transform = 'none'; });
+  window.addEventListener('afterprint', fitPreview);
+  $('#btn-print').addEventListener('click', async () => {
+    try { await document.fonts.ready; } catch (e) { /* ignore */ }
+    fitName();
+    window.print();
+  });
+
+  render();
+  fitPreview();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitName(); fitPreview(); });
+
+  /* admins only (live database) */
+  if (window.API && API.mode === 'supabase') {
+    API.auth.session().then(u => { if (!u) $('#gate').hidden = false; }).catch(() => { $('#gate').hidden = false; });
+  }
+})();
+</script>
+</body>
+</html>

@@ -67,7 +67,18 @@ window.API = (() => {
       const hint = hintUsed ? -hintPenalty : 0;
       return { base, speed, length, hint, total: Math.max(50, base + speed + length + hint) };
     },
-    mask: id => '••••' + String(id).slice(-4)
+    mask: id => '••••' + String(id).slice(-4),
+    // Kuwait work week: Sunday → Thursday. offset 0 = this week, 1 = last week.
+    // On Friday/Saturday "this week" is the Sun–Thu that just ended.
+    workWeek(offset = 0, tz = 'Asia/Kuwait') {
+      let ymd;
+      try { ymd = new Date().toLocaleDateString('en-CA', { timeZone: tz }); } catch (e) { ymd = new Date().toISOString().slice(0, 10); }
+      const [y, m, d] = ymd.split('-').map(Number);
+      const start = new Date(Date.UTC(y, m - 1, d));
+      start.setUTCDate(start.getUTCDate() - start.getUTCDay() - 7 * offset);
+      const end = new Date(start); end.setUTCDate(start.getUTCDate() + 4);
+      return { from: start.toISOString().slice(0, 10), to: end.toISOString().slice(0, 10) };
+    }
   };
 
   function makeErr(code, cause) {
@@ -333,12 +344,14 @@ window.API = (() => {
       const seasonStart = new Date(s.season_start || 0).getTime();
       const today = day(nowIso());
       const weekAgo = Date.now() - 7 * 864e5;
+      const wk = period === 'cweek' ? util.workWeek(0, s.timezone) : period === 'lweek' ? util.workWeek(1, s.timezone) : null;
       const pmap = new Map(db.players.map(p => [p.id, p]));
       const agg = new Map();
       for (const g of db.games) {
         if (g.status !== 'won' && g.status !== 'lost') continue;
         const ts = new Date(g.started_at).getTime();
-        if (period !== 'all' && ts < seasonStart) continue;
+        if (!wk && period !== 'all' && ts < seasonStart) continue;
+        if (wk) { const dd = day(g.started_at); if (dd < wk.from || dd > wk.to) continue; }
         if (period === 'today' && day(g.started_at) !== today) continue;
         if (period === 'week' && ts < weekAgo) continue;
         const p = pmap.get(g.player_id); if (!p) continue;
@@ -359,7 +372,7 @@ window.API = (() => {
         is_me: !!pid && a.id === pid
       })).filter(r => r.rank <= cap || r.is_me);
     }
-    const rankOf = pid => { const r = board('season', 1, pid).find(x => x.is_me); return r ? r.rank : null; };
+    const rankOf = pid => { const r = board('cweek', 1, pid).find(x => x.is_me); return r ? r.rank : null; };
 
     return {
       async getSettings() { return wait({ ...S(), ...wordCounts() }, 60); },

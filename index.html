@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/theme.css?v=20261129c">
+  <link rel="stylesheet" href="css/game.css?v=20261129c">
 </head>
 <body data-screen="home">
 
@@ -66,9 +66,14 @@
         <div class="card-head">
           <h2>
             <span class="head-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
-            <span data-i18n="champions"></span>
+            <span data-i18n="champions_week"></span>
           </h2>
-          <span class="season-chip" id="season-chip"></span>
+          <span class="season-chip" id="season-chip" dir="rtl"></span>
+        </div>
+        <div class="last-winner" id="last-winner" hidden>
+          <span class="lw-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg></span>
+          <span class="lw-txt"><small data-i18n="last_winner"></small><strong id="lw-name"></strong></span>
+          <span class="lw-pts" id="lw-pts"></span>
         </div>
         <ol class="champ-list" id="home-champ-list"></ol>
         <button class="link-btn" id="btn-all-champions" type="button">
@@ -175,7 +180,8 @@
         </h2>
       </div>
       <div class="tabs" id="lb-tabs">
-        <button type="button" data-period="today" data-i18n="tab_today"></button>
+        <button type="button" data-period="cweek" data-i18n="tab_cweek"></button>
+        <button type="button" data-period="lweek" data-i18n="tab_lweek"></button>
         <button type="button" data-period="season" data-i18n="tab_season"></button>
         <button type="button" data-period="all" data-i18n="tab_all"></button>
       </div>
@@ -242,10 +248,10 @@
 <canvas id="confetti"></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/api.js"></script>
-<script src="js/game.js"></script>
+<script src="js/config.js?v=20261129c"></script>
+<script src="js/i18n.js?v=20261129c"></script>
+<script src="js/fx.js?v=20261129c"></script>
+<script src="js/api.js?v=20261129c"></script>
+<script src="js/game.js?v=20261129c"></script>
 </body>
 </html>

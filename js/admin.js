@@ -63,7 +63,7 @@
     words: [], games: [], board: [], categories: [], dict: { en: 0, ar: 0 },
     wf: { q: '', lang: 'all', status: 'all', cat: 'all' },
     rf: { q: '', status: 'all', range: 'season' },
-    period: 'season',
+    period: 'cweek',
     parsed: [],
     editing: null, editingCat: null, importing: false,
     img: { blob: null, remove: false }, imgPreviewUrl: null,
@@ -1048,6 +1048,17 @@
       try { await loadChampions(); } catch (err) { handleErr(err); }
     });
     $('#c-export').addEventListener('click', exportChampions);
+    // certificate for the current No. 1 (name + points pre-filled, everything stays editable)
+    $('#c-cert').addEventListener('click', () => {
+      const top = A.board[0];
+      const params = new URLSearchParams();
+      if (top) { params.set('name', top.full_name); params.set('points', top.total_score); }
+      // on the weekly tabs, also pass that week's Sun → Thu dates
+      const wk = A.period === 'cweek' ? U.workWeek(0, tz()) : A.period === 'lweek' ? U.workWeek(1, tz()) : null;
+      if (wk) { params.set('from', wk.from); params.set('to', wk.to); }
+      const q = params.toString();
+      window.open('certificate.html' + (q ? '?' + q : ''), '_blank');
+    });
     $('#c-new-season').addEventListener('click', newSeason);
 
     // settings

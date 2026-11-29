@@ -608,3 +608,43 @@ body[data-screen="game"] .foot { display: none; }
 .timer.warn { animation: tpulse 1s ease-in-out infinite; }
 @keyframes tpulse { 50% { transform: scale(1.08); } }
 @media (max-width: 420px) { .timer { width: 3.9rem; height: 3.9rem; } .timer span { font-size: .92rem; } }
+
+/* ═════════════════════════ LAST WEEK'S WINNER ═════════════════════════ */
+.last-winner {
+  display: flex; align-items: center; gap: .8rem; padding: .55rem .9rem; margin-bottom: .7rem; border-radius: var(--r);
+  background: linear-gradient(90deg, rgba(255, 214, 110, .17), rgba(255, 214, 110, .04));
+  border: 1px solid rgba(255, 214, 110, .42);
+  animation: rise .5s var(--ease) both;
+}
+[dir="rtl"] .last-winner { background: linear-gradient(-90deg, rgba(255, 214, 110, .17), rgba(255, 214, 110, .04)); }
+.lw-ico {
+  width: 2.6rem; height: 2.6rem; flex: none; border-radius: 50%; display: grid; place-items: center; color: #3b2a05;
+  background: linear-gradient(145deg, #ffe8a3, #d4a43c); box-shadow: 0 0 1.1rem rgba(255, 214, 110, .45);
+}
+.lw-ico svg { width: 1.35rem; height: 1.35rem; }
+.lw-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lw-txt small { font-size: .75rem; color: #ffd98a; font-weight: 600; line-height: 1.5; }
+.lw-txt strong { font-size: 1.15rem; line-height: 1.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lw-pts { font-weight: 700; color: #ffd98a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tabs button { padding-inline: .5rem; font-size: 1rem; white-space: nowrap; }
+
+/* ═════════ HOME: compact hero so this week's top 5 + last week's winner fit on one screen ═════════ */
+#screen-home { gap: 1rem; }
+#screen-home .hero { gap: .8rem; padding: .3rem 0 0; }
+#screen-home .logo-ring { width: 6rem; height: 6rem; }
+#screen-home .hero-title { font-size: clamp(2.6rem, 9vw, 4.6rem); }
+#screen-home .hero-sub { font-size: 1.12rem; }
+#screen-home .demo-row { --tile: 3.9rem; margin: 0; }
+#screen-home .legend { display: none; }            /* the colours are explained on the registration screen */
+#screen-home .cta { font-size: 1.5rem; }
+#screen-home .cta-ico { width: 3rem; height: 3rem; }
+.champions-card { padding: 1rem 1.2rem .45rem; }
+.champions-card .card-head { margin-bottom: .6rem; }
+.champions-card .champ-list { gap: .35rem; }
+.champions-card .champ { padding: .3rem .8rem; gap: .7rem; grid-template-columns: 2rem 2.5rem 1fr auto; }
+.champions-card .avatar { width: 2.5rem; height: 2.5rem; font-size: .9rem; }
+.champions-card .rank { width: 2rem; height: 2rem; font-size: .85rem; }
+.champions-card .pts b { font-size: 1.15rem; }
+.champions-card .link-btn { margin-top: .25rem; padding: .35rem 1rem; }
+.champions-card .last-winner { margin-bottom: .55rem; padding: .45rem .9rem; }
+#screen-home .hero-sub { max-width: 40ch; }
