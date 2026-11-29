@@ -7,9 +7,37 @@
 
   const cfg = window.APP_CONFIG || {};
   const U = API.util;
-  const t = (k, v) => I18N.t(k, v);
+  // Safety net: Arabic text for the newest labels, used if an older js/i18n.js is still
+  // being served (otherwise the screen would show internal key names such as "last_winner").
+  const AR_FALLBACK = {
+    champions_week: 'أبطال هذا الأسبوع',
+    last_winner: 'بطل الأسبوع الماضي',
+    week_empty: 'لا توجد نتائج هذا الأسبوع بعد — كن أول الأبطال!',
+    tab_cweek: 'هذا الأسبوع',
+    tab_lweek: 'الأسبوع الماضي',
+    tab_season: 'الموسم',
+    tab_all: 'كل الأوقات',
+    category: 'الفئة',
+    rule_cat: 'فئة الكلمة تظهر أعلى المربعات لتساعدك.',
+    rule_img: 'قد تظهر صورة مساعدة فوق المربعات — المسها لتكبيرها.',
+    rule_real: 'يجب أن يكون التخمين كلمة حقيقية — الكلمات غير الموجودة لا تُحتسب محاولة.',
+    credit: 'إعداد وتنفيذ: قسم سرية المعلومات',
+    image_close: 'إغلاق'
+  };
+  const t = (k, v) => {
+    let s = I18N.t(k, v);
+    if ((s === k || !s) && AR_FALLBACK[k]) {
+      s = AR_FALLBACK[k].replace(/\{(\w+)\}/g, (_, x) => (v && v[x] != null ? v[x] : ''));
+    }
+    return s;
+  };
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  // re-fill any [data-i18n] element that came out as its raw key
+  const fixLabels = () => $$('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (el.textContent === k && AR_FALLBACK[k]) el.textContent = AR_FALLBACK[k];
+  });
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const nf = n => Number(n || 0).toLocaleString('en-US');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -115,6 +143,7 @@
   function setLang(l) {
     S.lang = l === 'en' ? 'en' : 'ar';
     I18N.set(S.lang);
+    fixLabels();
     renderStatic();
     buildAmbient();
     if (S.screen === 'home') { loadHomeChampions(); playDemo(); }
@@ -887,6 +916,7 @@
     $('#brand-logo').src = cfg.LOGO_URL || 'assets/logo.svg';
     $('#demo-badge').hidden = API.mode !== 'demo';
     I18N.set(S.lang);
+    fixLabels();
     bind();
     renderStatic();
     show('home');
