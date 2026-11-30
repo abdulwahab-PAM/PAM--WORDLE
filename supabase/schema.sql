@@ -301,6 +301,10 @@ begin
   if char_length(v_id) < s.id_min_length or char_length(v_id) > s.id_max_length then
     raise exception 'INVALID_ID';
   end if;
+  -- reject a single digit repeated (0000, 1111, 55555555 …)
+  if v_id ~ '^(\d)\1*$' then
+    raise exception 'WEAK_ID';
+  end if;
 
   insert into public.players (full_name, id_number) values (v_name, v_id)
   on conflict (id_number) do update
@@ -479,7 +483,7 @@ declare
   v_status  text;
   v_score   int := 0;
   v_detail  jsonb;
-  v_base int; v_speed int; v_lenb int; v_hint int;
+  v_base int; v_speed int; v_hint int;
   v_rank    int;
   v_dur     int;
 begin
@@ -524,13 +528,13 @@ begin
 
   if v_status = 'won' then
     v_base  := greatest(200, 1000 - (v_attempt - 1) * 150);
+    -- fair scoring: mistakes + time + hint only (word length does NOT affect points)
     v_speed := case when g.time_limit > 0
-                    then round(300 * greatest(0, g.time_limit - v_elapsed) / g.time_limit)
-                    else greatest(0, 300 - floor(v_elapsed)) end;
-    v_lenb  := greatest(0, (v_len - 5) * 100);
+                    then round(500 * greatest(0, g.time_limit - v_elapsed) / g.time_limit)
+                    else round(500 * greatest(0, 300 - v_elapsed) / 300) end;
     v_hint  := case when g.hint_used then -s.hint_penalty else 0 end;
-    v_score := greatest(50, v_base + v_speed + v_lenb + v_hint);
-    v_detail := jsonb_build_object('base', v_base, 'speed', v_speed, 'length', v_lenb,
+    v_score := greatest(50, v_base + v_speed + v_hint);
+    v_detail := jsonb_build_object('base', v_base, 'speed', v_speed,
                                    'hint', v_hint, 'total', v_score);
   end if;
 

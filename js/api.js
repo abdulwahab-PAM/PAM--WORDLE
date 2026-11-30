@@ -58,14 +58,14 @@ window.API = (() => {
       });
       return res;
     },
-    score({ attempt, elapsed, timeLimit, len, hintUsed, hintPenalty }) {
+    // Fair scoring: only mistakes (wrong guesses), time and hint count — word length does NOT.
+    score({ attempt, elapsed, timeLimit, hintUsed, hintPenalty }) {
       const base = Math.max(200, 1000 - (attempt - 1) * 150);
       const speed = timeLimit > 0
-        ? Math.round(300 * Math.max(0, timeLimit - elapsed) / timeLimit)
-        : Math.max(0, 300 - Math.floor(elapsed));
-      const length = Math.max(0, (len - 5) * 100);
+        ? Math.round(500 * Math.max(0, timeLimit - elapsed) / timeLimit)
+        : Math.round(500 * Math.max(0, 300 - elapsed) / 300);
       const hint = hintUsed ? -hintPenalty : 0;
-      return { base, speed, length, hint, total: Math.max(50, base + speed + length + hint) };
+      return { base, speed, hint, total: Math.max(50, base + speed + hint) };
     },
     mask: id => '••••' + String(id).slice(-4),
     // Kuwait work week: Sunday → Thursday. offset 0 = this week, 1 = last week.
@@ -383,6 +383,7 @@ window.API = (() => {
         const id = String(idn || '').replace(/\D/g, '');
         if (Array.from(n).length < 3 || Array.from(n).length > 80) fail('INVALID_NAME');
         if (id.length < s.id_min_length || id.length > s.id_max_length) fail('INVALID_ID');
+        if (/^(\d)\1*$/.test(id)) fail('WEAK_ID');            // one digit repeated: 0000, 1111 …
         let p = db.players.find(x => x.id_number === id);
         if (p) { p.full_name = n; p.last_seen_at = nowIso(); }
         else { p = { id: uid(), full_name: n, id_number: id, created_at: nowIso(), last_seen_at: nowIso() }; db.players.push(p); }

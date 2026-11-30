@@ -22,7 +22,8 @@
     rule_img: 'قد تظهر صورة مساعدة فوق المربعات — المسها لتكبيرها.',
     rule_real: 'يجب أن يكون التخمين كلمة حقيقية — الكلمات غير الموجودة لا تُحتسب محاولة.',
     credit: 'إعداد وتنفيذ: قسم سرية المعلومات',
-    image_close: 'إغلاق'
+    image_close: 'إغلاق',
+    err_weak_id: 'رقم الهوية غير صحيح — لا يمكن أن يتكون من رقم واحد مكرر'
   };
   const t = (k, v) => {
     let s = I18N.t(k, v);
@@ -94,7 +95,7 @@
   function errMsg(e) {
     const code = (e && e.code) || 'GENERIC';
     const key = 'err_' + code.toLowerCase();
-    return I18N.has(key)
+    return (I18N.has(key) || AR_FALLBACK[key])
       ? t(key, { min: S.settings.id_min_length, max: S.settings.id_max_length })
       : t('err_generic');
   }
@@ -351,6 +352,10 @@
     if (id.length < S.settings.id_min_length || id.length > S.settings.id_max_length) {
       $('#f-id').classList.add('invalid');
       $('#err-id').textContent = t('err_invalid_id', { min: S.settings.id_min_length, max: S.settings.id_max_length });
+      ok = false;
+    } else if (/^(\d)\1*$/.test(id)) {                      // one digit repeated: 0000, 1111 …
+      $('#f-id').classList.add('invalid');
+      $('#err-id').textContent = t('err_weak_id');
       ok = false;
     }
     if (!ok) { Sound.error(); return; }
