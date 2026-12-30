@@ -41,7 +41,7 @@ create table if not exists public.app_settings (
   leaderboard_size       int     not null default 10   check (leaderboard_size between 3 and 50),
   show_leaderboard       boolean not null default true,
   sound_enabled          boolean not null default true,
-  id_min_length          int     not null default 4    check (id_min_length between 1 and 20),
+  id_min_length          int     not null default 3    check (id_min_length between 1 and 20),
   id_max_length          int     not null default 12   check (id_max_length between 1 and 20),
   timezone               text    not null default 'Asia/Kuwait',
   season_name            text    not null default 'Season 1',
@@ -286,6 +286,18 @@ returns jsonb language sql stable security definer set search_path = public as $
   from public.app_settings s where s.id = 1;
 $$;
 
+-- Official ID list (fingerprint IDs). Readable by admins only — never by players.
+create table if not exists public.allowed_ids (
+  id_number  text primary key check (id_number ~ '^\d{1,20}$'),
+  created_at timestamptz not null default now()
+);
+alter table public.app_settings add column if not exists ids_enforced_from date default date '2027-01-01';
+alter table public.app_settings add column if not exists ids_check_enabled boolean not null default true;
+alter table public.allowed_ids enable row level security;
+drop policy if exists "admin_all_allowed_ids" on public.allowed_ids;
+create policy "admin_all_allowed_ids" on public.allowed_ids
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- 4.2 Register / sign-in a player by ID number ──────────────────────────────
 create or replace function public.register_player(p_full_name text, p_id_number text)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -304,6 +316,13 @@ begin
   -- reject a single digit repeated (0000, 1111, 55555555 …)
   if v_id ~ '^(\d)\1*$' then
     raise exception 'WEAK_ID';
+  end if;
+  -- when ids_check_enabled, from ids_enforced_from (1 Jan 2027) only IDs in allowed_ids may play (leading zeros ignored)
+  if s.ids_check_enabled and s.ids_enforced_from is not null
+     and (now() at time zone s.timezone)::date >= s.ids_enforced_from
+     and not exists (select 1 from public.allowed_ids a
+                      where ltrim(a.id_number, '0') = ltrim(v_id, '0')) then
+    raise exception 'ID_NOT_ALLOWED';
   end if;
 
   insert into public.players (full_name, id_number) values (v_name, v_id)
