@@ -157,6 +157,7 @@ svg { display: block; }
   background: rgba(229, 65, 74, .12); color: #ffc2c8; border: 1px solid rgba(229, 65, 74, .32);
 }
 .form-alert.info { background: rgba(240, 169, 44, .1); color: #ffd28a; border-color: rgba(240, 169, 44, .35); }
+.form-alert.success { background: rgba(0, 150, 80, .12); color: #8fe3b4; border-color: rgba(0, 150, 80, .4); }
 
 /* ── Letter tiles (shared by game + admin) ─────────────────────────────── */
 .tile {
