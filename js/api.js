@@ -27,6 +27,8 @@ window.API = (() => {
     id_min_length: 3,
     id_max_length: 12,
     ids_check_enabled: true,
+    home_message_enabled: false,
+    home_message: '',
     ids_enforced_from: '2027-01-01',
     timezone: 'Asia/Kuwait',
     season_name: 'Season 1',

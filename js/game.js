@@ -23,6 +23,7 @@
     rule_real: 'يجب أن يكون التخمين كلمة حقيقية — الكلمات غير الموجودة لا تُحتسب محاولة.',
     credit: 'إعداد وتنفيذ: قسم سرية المعلومات',
     image_close: 'إغلاق',
+    home_notice_label: 'إعلان',
     err_weak_id: 'رقم الهوية غير صحيح — لا يمكن أن يتكون من رقم واحد مكرر',
     err_id_not_allowed: 'رقم البصمة غير موجود في قائمة الموظفين — تأكد من الرقم أو راجع المنظمين'
   };
@@ -160,6 +161,12 @@
     $('#hero-title').textContent = title;
     document.title = `${title} · ${t('org_name')}`;
     $('#hero-sub').textContent = t('tagline', { n: st.max_attempts });
+    // organisers' message above the start button
+    const msg = String(st.home_message || '').trim();
+    const showMsg = !!st.home_message_enabled && msg.length > 0;
+    $('#home-notice-text').textContent = msg;
+    $('#home-notice').hidden = !showMsg;
+    $('#hero').classList.toggle('has-notice', showMsg);
     // chip on the home card: this work week's dates (Sun → Thu)
     const wk = U.workWeek(0, st.timezone);
     $('#season-chip').textContent = weekLabel(wk.from, wk.to);

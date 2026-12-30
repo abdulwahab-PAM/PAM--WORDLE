@@ -29,6 +29,10 @@
       { k: 'event_title_ar', type: 'text', dir: 'rtl' },
       { k: 'season_name', type: 'text' }
     ] },
+    { g: 'a_g_message', items: [
+      { k: 'home_message_enabled', type: 'bool' },
+      { k: 'home_message', type: 'textarea', max: 300 }
+    ] },
     { g: 'a_g_gameplay', items: [
       { k: 'max_attempts', type: 'number', min: 3, max: 10 },
       { k: 'plays_per_day', type: 'number', min: 0, max: 100 },
@@ -984,6 +988,9 @@
       return `<label class="set-row">${lbl}<select name="${f.k}">${f.options.map(o =>
         `<option value="${o}" ${o === v ? 'selected' : ''}>${esc(t('o_' + o))}</option>`).join('')}</select></label>`;
     }
+    if (f.type === 'textarea') {
+      return `<label class="set-row set-col">${lbl}<textarea name="${f.k}" rows="3" maxlength="${f.max}" dir="rtl">${esc(v || '')}</textarea><small class="muted" data-count-for="${f.k}">${(v || '').length} / ${f.max}</small></label>`;
+    }
     if (f.type === 'number') {
       return `<label class="set-row">${lbl}<input type="number" name="${f.k}" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${esc(v)}" dir="ltr"></label>`;
     }
@@ -1139,6 +1146,10 @@
     // settings
     const mark = () => { A.dirty = true; $('#s-bar').classList.add('show'); };
     $('#s-form').addEventListener('input', mark);
+    $('#s-form').addEventListener('input', e => {
+      const c = e.target.name && $(`[data-count-for="${e.target.name}"]`);
+      if (c) c.textContent = `${e.target.value.length} / ${e.target.maxLength}`;
+    });
     $('#s-form').addEventListener('change', mark);
     $('#s-form').addEventListener('change', e => { if (e.target.name === 'timer_enabled') syncTimerField(); });
     $('#s-save').addEventListener('click', saveSettings);
