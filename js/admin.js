@@ -206,6 +206,7 @@
     words: loadWords,
     categories: loadCategories,
     dictionary: loadDictionary,
+    ids: loadIds,
     results: loadResults,
     champions: loadChampions,
     settings: loadSettings
@@ -215,6 +216,7 @@
     words: () => { fillCatSelects(); renderWords(); renderPreview(); },
     categories: renderCategories,
     dictionary: renderDictionary,
+    ids: renderIds,
     results: renderResults,
     champions: renderChampions,
     settings: renderSettings
@@ -622,6 +624,59 @@
     } finally { btn.classList.remove('loading'); }
   }
 
+  /* ═══════════════════════ employee IDs ═══════════════════════ */
+  async function loadIds() {
+    const [list, st] = await Promise.all([API.admin.listAllowedIds(), API.admin.getSettings()]);
+    A.ids = list; A.settings = { ...A.settings, ...st };
+    renderIds();
+  }
+  function renderIds() {
+    const s = A.settings, from = s.ids_enforced_from || '';
+    $('#ids-enabled').checked = s.ids_check_enabled !== false;
+    $('#ids-from').value = from;
+    const today = dayOf(new Date().toISOString());
+    const st = $('#ids-status');
+    const on = s.ids_check_enabled !== false && from;
+    st.textContent = !on ? t('a_ids_status_off') : t(today >= from ? 'a_ids_status_on' : 'a_ids_status_wait', { d: from });
+    st.className = 'form-alert ' + (!on ? 'info' : today >= from ? 'success' : 'info');
+    const ids = A.ids || [];
+    $('#ids-count').textContent = t('a_ids_count', { n: nf(ids.length) });
+    const term = $('#ids-search').value.replace(/\D/g, '');
+    const z = v => v.replace(/^0+/, '');
+    const shown = term ? ids.filter(x => x.id_number.includes(term)) : ids;
+    $('#ids-check').textContent = term ? `${term} — ${t(ids.some(x => z(x.id_number) === z(term)) ? 'a_ids_found' : 'a_ids_not_found')}` : '';
+    const box = $('#ids-list');
+    if (!shown.length) { box.replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', textContent: t('a_ids_empty') })); return; }
+    box.replaceChildren(...shown.map(x => {
+      const c = document.createElement('span');
+      c.className = 'badge'; c.dir = 'ltr';
+      c.style.cssText = 'display:inline-flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums';
+      c.append(x.id_number);
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = '×'; b.title = t('a_delete'); b.dataset.del = x.id_number;
+      b.style.cssText = 'border:0;background:none;cursor:pointer;color:inherit;font-size:16px;line-height:1';
+      c.append(b); return c;
+    }));
+  }
+  async function saveIdsRule() {
+    const patch = { ids_check_enabled: $('#ids-enabled').checked, ids_enforced_from: $('#ids-from').value || null };
+    try { A.settings = { ...A.settings, ...(await API.admin.saveSettings(patch)) , ...patch }; toast(t('a_ids_saved'), 'success'); renderIds(); }
+    catch (e) { handleErr(e); }
+  }
+  const parseIds = text => [...new Set(String(text).split(/[^0-9]+/).filter(v => v.length >= 1 && v.length <= 20))];
+  async function addIds(text) {
+    const ids = parseIds(text);
+    if (!ids.length) { toast(t('a_ids_none_valid'), 'error'); return; }
+    const before = (A.ids || []).length;
+    try {
+      await API.admin.addAllowedIds(ids);
+      A.ids = await API.admin.listAllowedIds();
+      $('#ids-paste').value = '';
+      toast(t('a_ids_added', { n: nf(A.ids.length - before) }), 'success');
+      renderIds();
+    } catch (e) { handleErr(e); }
+  }
+
   /* ═══════════════════════ dictionary ═══════════════════════ */
   const EN_DICT_URL = 'https://cdn.jsdelivr.net/npm/an-array-of-english-words@2.0.0/index.json';
 
@@ -1027,6 +1082,26 @@
       card.querySelector('[data-clear]').addEventListener('click', () => clearDictionary(lang));
     });
     $('#dict-check-form').addEventListener('submit', checkWord);
+
+    // employee IDs
+    $('#ids-enabled').addEventListener('change', saveIdsRule);
+    $('#ids-from').addEventListener('change', saveIdsRule);
+    $('#ids-add').addEventListener('click', () => addIds($('#ids-paste').value));
+    $('#ids-file').addEventListener('change', async e => {
+      const f = e.target.files[0]; e.target.value = '';
+      if (f) addIds(await f.text());
+    });
+    $('#ids-search').addEventListener('input', renderIds);
+    $('#ids-list').addEventListener('click', async e => {
+      const id = e.target.dataset && e.target.dataset.del; if (!id) return;
+      if (!(await confirmBox(t('a_delete'), t('a_ids_confirm_del', { id }), t('a_delete')))) return;
+      try { await API.admin.deleteAllowedId(id); A.ids = A.ids.filter(x => x.id_number !== id); renderIds(); } catch (er) { handleErr(er); }
+    });
+    $('#ids-clear').addEventListener('click', async () => {
+      if (!(await confirmBox(t('a_ids_clear'), t('a_ids_confirm_clear', { n: nf((A.ids || []).length) }), t('a_ids_clear')))) return;
+      try { await API.admin.clearAllowedIds(); A.ids = []; renderIds(); } catch (er) { handleErr(er); }
+    });
+    $('#ids-export').addEventListener('click', () => downloadCSV('employee-ids.csv', ['id_number'], (A.ids || []).map(x => [x.id_number])));
     window.addEventListener('beforeunload', e => { if (A.importing) { e.preventDefault(); e.returnValue = ''; } });
 
     // results

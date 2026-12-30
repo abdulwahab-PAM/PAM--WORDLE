@@ -24,8 +24,10 @@ window.API = (() => {
     leaderboard_size: 10,
     show_leaderboard: true,
     sound_enabled: true,
-    id_min_length: 4,
+    id_min_length: 3,
     id_max_length: 12,
+    ids_check_enabled: true,
+    ids_enforced_from: '2027-01-01',
     timezone: 'Asia/Kuwait',
     season_name: 'Season 1',
     season_start: null
@@ -223,6 +225,23 @@ window.API = (() => {
           }
         },
         clearDictionary: lang => q(sb.from('dictionary').delete().eq('lang', lang)),
+        /* official ID list */
+        async listAllowedIds() {
+          const out = [];
+          for (let from = 0; ; from += 1000) {
+            const d = await q(sb.from('allowed_ids').select('id_number, created_at').order('id_number').range(from, from + 999));
+            out.push(...d); if (d.length < 1000) break;
+          }
+          return out;
+        },
+        async addAllowedIds(ids) {
+          const rows = ids.map(id => ({ id_number: id }));
+          for (let i = 0; i < rows.length; i += 500)
+            await q(sb.from('allowed_ids').upsert(rows.slice(i, i + 500), { onConflict: 'id_number', ignoreDuplicates: true }));
+          return true;
+        },
+        deleteAllowedId: id => q(sb.from('allowed_ids').delete().eq('id_number', id)),
+        clearAllowedIds: () => q(sb.from('allowed_ids').delete().neq('id_number', '')),
         async checkWord(word, lang) {
           const [d, w] = await Promise.all([
             q(sb.from('dictionary').select('word').eq('lang', lang).eq('word', word).limit(1)),
@@ -384,6 +403,10 @@ window.API = (() => {
         if (Array.from(n).length < 3 || Array.from(n).length > 80) fail('INVALID_NAME');
         if (id.length < s.id_min_length || id.length > s.id_max_length) fail('INVALID_ID');
         if (/^(\d)\1*$/.test(id)) fail('WEAK_ID');            // one digit repeated: 0000, 1111 …
+        if (s.ids_check_enabled && s.ids_enforced_from && day(nowIso()) >= s.ids_enforced_from) {
+          const z = v => v.replace(/^0+/, '');
+          if (!(db.allowedIds || []).some(x => z(x.id_number) === z(id))) fail('ID_NOT_ALLOWED');
+        }
         let p = db.players.find(x => x.id_number === id);
         if (p) { p.full_name = n; p.last_seen_at = nowIso(); }
         else { p = { id: uid(), full_name: n, id_number: id, created_at: nowIso(), last_seen_at: nowIso() }; db.players.push(p); }
@@ -627,6 +650,15 @@ window.API = (() => {
           saveDict();
         },
         async clearDictionary(lang) { dict[lang] = new Set(); saveDict(); return wait(true); },
+        async listAllowedIds() { return wait((db.allowedIds || []).slice().sort((a, b) => a.id_number.localeCompare(b.id_number))); },
+        async addAllowedIds(ids) {
+          db.allowedIds = db.allowedIds || [];
+          const have = new Set(db.allowedIds.map(x => x.id_number));
+          ids.forEach(id => { if (!have.has(id)) { have.add(id); db.allowedIds.push({ id_number: id, created_at: nowIso() }); } });
+          save(); return wait(true);
+        },
+        async deleteAllowedId(id) { db.allowedIds = (db.allowedIds || []).filter(x => x.id_number !== id); save(); return wait(true); },
+        async clearAllowedIds() { db.allowedIds = []; save(); return wait(true); },
         async checkWord(word, lang) {
           return wait({ dictionary: dict[lang].has(word), answers: db.words.some(w => w.word === word && w.lang === lang) });
         }
