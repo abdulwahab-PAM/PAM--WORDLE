@@ -286,6 +286,11 @@ returns jsonb language sql stable security definer set search_path = public as $
   from public.app_settings s where s.id = 1;
 $$;
 
+-- Home-screen message from the organisers (shown above the start button)
+alter table public.app_settings add column if not exists home_message_enabled boolean not null default false;
+alter table public.app_settings add column if not exists home_message text not null default ''
+  check (char_length(home_message) <= 300);
+
 -- Official ID list (fingerprint IDs). Readable by admins only — never by players.
 create table if not exists public.allowed_ids (
   id_number  text primary key check (id_number ~ '^\d{1,20}$'),
