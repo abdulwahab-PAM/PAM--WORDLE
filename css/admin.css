@@ -186,6 +186,13 @@ select option { background: #101a17; color: var(--text); }
 .set-group h3 { font-size: 1rem; margin-bottom: .4rem; display: flex; align-items: center; gap: .55rem; }
 .set-group h3::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); transform: rotate(45deg); }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.set-row.set-col { flex-direction: column; align-items: stretch; gap: .5rem; }
+.set-row textarea {
+  width: 100%; min-height: 84px; resize: vertical; border-radius: 10px; background: rgba(0, 0, 0, .28);
+  border: 1.5px solid var(--line-2); outline: none; padding: .6rem .8rem; font: inherit; font-size: .95rem; line-height: 1.6; color: inherit;
+}
+.set-row textarea:focus { border-color: var(--accent); }
+.set-row [data-count-for] { align-self: flex-end; font-size: .75rem; font-variant-numeric: tabular-nums; }
 .set-row:last-child { border-bottom: 0; }
 .set-row .lbl { font-size: .9rem; color: var(--text); }
 .set-row .lbl small { display: block; color: var(--muted); font-size: .75rem; margin-top: .15rem; }

@@ -648,3 +648,54 @@ body[data-screen="game"] .foot { display: none; }
 .champions-card .link-btn { margin-top: .25rem; padding: .35rem 1rem; }
 .champions-card .last-winner { margin-bottom: .55rem; padding: .45rem .9rem; }
 #screen-home .hero-sub { max-width: 40ch; }
+
+/* ── organisers' message (above the start button) ─────────────────────── */
+@property --nb-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.notice {
+  --nb-angle: 0deg;
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: 1rem;
+  width: min(100%, 34rem); padding: 1rem 1.2rem; text-align: start;
+  border-radius: 1.25rem; border: 2px solid transparent;
+  /* glass fill + spinning flag-colour / gold border */
+  background:
+    linear-gradient(135deg, rgba(22, 40, 30, .92), rgba(10, 18, 14, .92)) padding-box,
+    conic-gradient(from var(--nb-angle), #ffcf66, #2be0a8, #f6f6f6, #e5414a, #ffcf66) border-box;
+  box-shadow: 0 0 2.2rem -.6rem rgba(255, 207, 102, .45), 0 1rem 2.4rem -1.2rem rgba(0, 0, 0, .8);
+  animation: notice-in .8s cubic-bezier(.2, 1.1, .3, 1.15) both, nb-spin 6s linear infinite;
+  overflow: hidden;
+}
+/* light sweep */
+.notice::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 230, 160, .16) 50%, transparent 65%);
+  background-size: 250% 100%; animation: nb-sweep 4.5s ease-in-out infinite;
+}
+.notice[hidden] { display: none; }
+.notice-ico {
+  position: relative; flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%;
+  color: #2a1c00; background: radial-gradient(circle at 35% 30%, #fff0c2, var(--c-present-hi) 40%, var(--c-present-lo));
+  box-shadow: 0 0 0 0 rgba(255, 207, 102, .55), 0 .4rem 1rem -.3rem rgba(240, 169, 44, .7);
+  animation: notice-ping 2.4s ease-out infinite;
+}
+.notice-ico svg { width: 1.5rem; height: 1.5rem; transform-origin: 30% 50%; animation: nb-talk 2.4s ease-in-out infinite; }
+.notice-body { min-width: 0; display: flex; flex-direction: column; gap: .3rem; }
+.notice-label {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem;
+  padding: .1rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 700; color: #2a1c00;
+  background: linear-gradient(90deg, var(--c-present-hi), var(--c-present));
+}
+.notice-label::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: #e5414a; animation: live 1.4s ease-in-out infinite; box-shadow: 0 0 0 3px rgba(229, 65, 74, .3); }
+.notice-text {
+  margin: 0; font-size: 1.18rem; font-weight: 600; line-height: 1.7; color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .5);
+  white-space: pre-line; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* keep the kiosk home screen fitting: the demo tiles make room for the message */
+.hero.has-notice .demo-row { display: none; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(1rem) scale(.92) rotateX(18deg); filter: blur(4px); } }
+@keyframes nb-spin { to { --nb-angle: 360deg; } }
+@keyframes nb-sweep { 0%, 20% { background-position: 130% 0; } 70%, 100% { background-position: -130% 0; } }
+@keyframes notice-ping { 0% { box-shadow: 0 0 0 0 rgba(255, 207, 102, .55), 0 .4rem 1rem -.3rem rgba(240, 169, 44, .7); } 70%, 100% { box-shadow: 0 0 0 .8rem rgba(255, 207, 102, 0), 0 .4rem 1rem -.3rem rgba(240, 169, 44, .7); } }
+@keyframes nb-talk { 0%, 60%, 100% { transform: rotate(0) scale(1); } 68% { transform: rotate(-12deg) scale(1.12); } 76% { transform: rotate(9deg) scale(1.08); } 84% { transform: rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) { .notice, .notice::after, .notice-ico, .notice-ico svg { animation: none; } }
